@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f4ee" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Mahur · Gün Gün Kayıtlar</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --card: #fffdf9;
+      --soft: #f1ece2;
+      --text: #1e1b18;
+      --muted: #736b62;
+      --sage: #4e7d5b;
+      --sage-soft: #eaf3ec;
+      --amber: #c8863b;
+      --amber-soft: #fbf2e6;
+      --border: #e6dfd4;
+      --danger: #b42318;
+      --danger-soft: #fdecec;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 56px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #fffdf9 0%, #f3ede2 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .title-box h1 { margin: 0; font-size: 19px; font-weight: 800; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 9px; }
+    .btn-del { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .day-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 10px 12px; margin-bottom: 12px; gap: 8px;
+    }
+    .day-nav input[type="date"] {
+      border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px;
+      font-size: 14px; font-family: inherit; background: var(--bg); color: var(--text);
+    }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(30, 27, 24, 0.03);
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 13px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em; font-weight: 700;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat { background: var(--bg); border-radius: 14px; padding: 11px 12px; border: 1px solid rgba(230,223,212,0.6); }
+    .stat .lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .stat .val { font-size: 16px; font-weight: 800; margin-top: 3px; }
+    .note-editor { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 11px 0; border-bottom: 1px solid var(--border); gap: 10px;
+    }
+    .log-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .badge {
+      display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px;
+      border-radius: 8px; background: var(--sage-soft); color: var(--sage); margin-right: 6px;
+    }
+    .type-tag {
+      display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px;
+      border-radius: 999px; background: var(--soft); color: var(--muted); margin-left: 6px;
+    }
+    .form-row { display: grid; grid-template-columns: 96px 120px 1fr; gap: 8px; margin-bottom: 8px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 10px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text);
+    }
+    .status { font-size: 12px; color: var(--sage); font-weight: 700; margin-top: 8px; }
+    .edit-box {
+      margin-top: 8px; padding: 10px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px;
+    }
+      html.view-only [data-write] { display: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-box">
+      <h1>Mahur · Gün Gün Kayıtlar</h1>
+      <div class="sub" id="ageLine">20 Kasım 2026 doğumlu · Yükleniyor...</div>
+    </div>
+    <a class="btn" href="./index.html">← Ana Sayfa</a>
+  </header>
+
+  <div class="day-nav">
+    <button type="button" class="btn" id="prevDay">◀ Önceki</button>
+    <input type="date" id="datePicker" />
+    <button type="button" class="btn" id="nextDay">Sonraki ▶</button>
+  </div>
+
+  <div class="chips" id="quickDays"></div>
+
+  <div class="card">
+    <h2 id="dayHeading">Günlük Bakım Özeti</h2>
+    <div class="grid" id="summaryGrid"></div>
+    <div class="note-editor">
+      <input type="text" id="dayNoteInput" placeholder="Bu güne ait genel not ekleyin veya düzenleyin..." />
+      <button type="button" class="btn btn-primary btn-sm" id="saveNoteBtn" data-write>Notu Kaydet</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="logsHeading">Saat Bazlı Kayıtlar</h2>
+    <div id="logsList"></div>
+  </div>
+
+  <div class="card" data-write>
+    <h2>Seçili Güne Yeni Kayıt Ekle</h2>
+    <div class="form-row">
+      <input type="time" id="newTime" value="09:00" />
+      <select id="newType">
+        <option value="sleep">Uyku</option>
+        <option value="feeding">Beslenme</option>
+        <option value="diaper">Bez</option>
+        <option value="tummy">Karın Üstü</option>
+        <option value="pump">Süt Sağma</option>
+        <option value="vitamin">D vitamini</option>
+        <option value="medicine">İlaç</option>
+        <option value="note">Not</option>
+      </select>
+      <input type="text" id="newTitle" placeholder="Başlık (örn. Kestirme, Emzirme, ilacın adı)" />
+    </div>
+    <div style="display:grid; grid-template-columns: 110px 1fr auto; gap:8px;">
+      <input type="number" id="newDuration" min="0" max="1440" placeholder="Süre (dk)" />
+      <input type="text" id="newDetail" placeholder="Detay / not (isteğe bağlı)" />
+      <button type="button" class="btn btn-primary" id="addBtn">Ekle</button>
+    </div>
+    <div class="status" id="syncStatus"></div>
+  </div>
+</div>
+
+<script src="mahur-auth.js?v=129.2"></script>
+<script src="mahur-core.js?v=129.2"></script>
+<script>
+    function escHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+  const Core = window.MahurCore;
+  let selectedDate = Core.getDayKey();
+  let editingId = null;
+
+  function formatMin(min) {
+    const n = Number(min || 0);
+    if (!n) return "—";
+    const h = Math.floor(n / 60);
+    const m = n % 60;
+    return h > 0 ? `${h} sa ${m} dk` : `${m} dk`;
+  }
+
+  function shiftDate(iso, delta) {
+    const base = (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? iso : Core.getTrDateKey();
+    const [y, m, d] = base.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + Number(delta || 0));
+    const yy = String(dt.getFullYear());
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  // Secili gun onceki aksamdan basladigi icin girilen saatin takvim tarihini bulur
+  function calendarDateFor(time, type) {
+    if (type === "vitamin" || type === "medicine") return selectedDate;
+    const fits = [selectedDate, shiftDate(selectedDate, -1), shiftDate(selectedDate, 1)].filter(d => {
+      const ts = Date.parse(`${d}T${time}:00+03:00`);
+      return ts <= Date.now() + 60000 && Core.dayKeyOfTs(ts) === selectedDate;
+    });
+    return fits[0] || selectedDate;
+  }
+
+  function setStatus(msg) {
+    const el = document.getElementById("syncStatus");
+    if (el) el.textContent = msg;
+  }
+
+  function render() {
+    const state = Core.getState();
+    const todayKey = Core.getDayKey();
+    document.getElementById("datePicker").value = selectedDate;
+    document.getElementById("newTime").value = Core.getTrTimeStr();
+    document.getElementById("ageLine").textContent =
+      `20 Kasım 2026 doğumlu · Bugün ${Core.calcAgeText()} · Seçili gün: ${Core.calcAgeText(selectedDate)}`;
+
+    // Son 7 gun + kayit bulunan tum gunler
+    const recent7 = [];
+    for (let i = 6; i >= 0; i--) recent7.push(shiftDate(todayKey, -i));
+    const logDates = (state.logs || []).map(Core.getLogDayKey).filter(Boolean);
+    const summaryDates = Object.keys(state.dailySummaries || {});
+    const allDates = Array.from(new Set([...recent7, ...summaryDates, ...logDates, selectedDate])).sort();
+
+    const chipsEl = document.getElementById("quickDays");
+    chipsEl.innerHTML = allDates.map(d => {
+      const label = d === todayKey
+        ? "Bugün"
+        : new Date(d + "T00:00:00").toLocaleDateString("tr-TR", { day: "2-digit", month: "short" });
+      return `<button type="button" class="chip ${d === selectedDate ? "active" : ""}" onclick="selectDate('${d}')">${label}</button>`;
+    }).join("");
+
+    const s = Core.computeDaySummary(selectedDate);
+    const dayTitle = new Date(selectedDate + "T00:00:00").toLocaleDateString("tr-TR", {
+      day: "numeric", month: "long", year: "numeric", weekday: "long"
+    });
+    document.getElementById("dayHeading").textContent = `${dayTitle} · Günlük Bakım Özeti`;
+
+    document.getElementById("summaryGrid").innerHTML = `
+      <div class="stat"><div class="lbl">Toplam Uyku</div><div class="val">${formatMin(s.sleepTotalMin)}</div></div>
+      <div class="stat"><div class="lbl">Gece / Gündüz Uyku</div><div class="val">${formatMin(s.nightSleepMin)} / ${formatMin(s.napSleepMin)}</div></div>
+      <div class="stat"><div class="lbl">Beslenme / Emzirme</div><div class="val">${s.feedsCount ? s.feedsCount + " öğün" : "—"} · ${formatMin(s.nursingMin)}</div></div>
+      <div class="stat"><div class="lbl">Bez & Karın Üstü</div><div class="val">${s.wetDiapers ? s.wetDiapers + " ıslak" : "—"} ${s.poopNote ? "· " + escHtml(s.poopNote) : ""} · ${formatMin(s.tummyMin)}</div></div>
+    `;
+
+    document.getElementById("dayNoteInput").value = s.note || "";
+
+    const typeMap = {
+      sleep: "Uyku", feeding: "Beslenme", diaper: "Bez",
+      tummy: "Karın Üstü", pump: "Süt Sağma", vitamin: "D vitamini", medicine: "İlaç", note: "Not"
+    };
+    const dayLogs = (state.logs || [])
+      .filter(l => Core.getLogDayKey(l) === selectedDate)
+      .sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+
+    document.getElementById("logsHeading").textContent = `Saat Bazlı Kayıtlar (${dayLogs.length})`;
+    const logsEl = document.getElementById("logsList");
+    if (!dayLogs.length) {
+      logsEl.innerHTML = `<div style="color:var(--muted); font-size:13px;">Bu gün için kayıt bulunmuyor.</div>`;
+      return;
+    }
+
+    logsEl.innerHTML = dayLogs.map(l => {
+      if (editingId === String(l.id)) {
+        return `
+          <div class="edit-box">
+            <div class="form-row">
+              <input type="time" id="editTime-${l.id}" value="${l.time || "09:00"}" />
+              <select id="editType-${l.id}">
+                ${Object.entries(typeMap).map(([k, v]) => `<option value="${k}" ${l.type === k ? "selected" : ""}>${v}</option>`).join("")}
+              </select>
+              <input type="text" id="editTitle-${l.id}" value="${(l.title || "").replace(/"/g, "&quot;")}" />
+            </div>
+            <div style="display:grid; grid-template-columns: 100px 1fr auto auto; gap:6px;">
+              <input type="number" id="editDur-${l.id}" min="0" max="1440" value="${l.durationMin || ""}" placeholder="Süre (dk)" />
+              <input type="text" id="editDetail-${l.id}" value="${(l.detail || "").replace(/"/g, "&quot;")}" placeholder="Detay" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveEdit('${l.id}')">Kaydet</button>
+              <button type="button" class="btn btn-sm" onclick="cancelEdit()">İptal</button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="log-item">
+          <div>
+            <div>
+              <span class="badge">${l.time || "--:--"}</span>
+              <strong>${escHtml(l.title || typeMap[l.type] || "Kayıt")}</strong>
+              <span class="type-tag">${typeMap[l.type] || l.type}</span>
+            </div>
+            ${(l.detail || l.durationMin)
+              ? `<div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${[l.durationMin ? l.durationMin + " dk" : "", l.detail ? escHtml(l.detail) : ""].filter(Boolean).join(" · ")}</div>`
+              : ""}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" data-write onclick="startEdit('${l.id}')">Düzenle</button>
+            <button type="button" class="btn btn-sm btn-del" data-write onclick="removeLog('${l.id}')">Sil</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.selectDate = (d) => { selectedDate = d; editingId = null; render(); };
+  window.startEdit = (id) => { editingId = String(id); render(); };
+  window.cancelEdit = () => { editingId = null; render(); };
+
+  window.saveEdit = async (id) => {
+    const time = document.getElementById(`editTime-${id}`).value || "09:00";
+    const type = document.getElementById(`editType-${id}`).value;
+    const title = document.getElementById(`editTitle-${id}`).value.trim() || "Kayıt";
+    const durationMin = Math.max(0, Math.min(1440, Number(document.getElementById(`editDur-${id}`).value || 0)));
+    const detail = document.getElementById(`editDetail-${id}`).value.trim();
+
+    // Gun aksamdan basladigi icin kaydin kendi takvim tarihi korunur
+    const log = Core.getState().logs.find(l => String(l.id) === String(id));
+    await Core.updateLog(id, { date: (log && log.date) || selectedDate, time, type, title, durationMin: durationMin || undefined, detail }, setStatus);
+
+    editingId = null;
+    render();
+  };
+
+  window.removeLog = async (id) => {
+    await Core.deleteLog(id, setStatus);
+    render();
+  };
+
+  document.getElementById("prevDay").onclick = () => { selectedDate = shiftDate(selectedDate, -1); editingId = null; render(); };
+  document.getElementById("nextDay").onclick = () => { selectedDate = shiftDate(selectedDate, 1); editingId = null; render(); };
+  document.getElementById("datePicker").onchange = (e) => { if (e.target.value) { selectedDate = e.target.value; editingId = null; render(); } };
+
+  document.getElementById("saveNoteBtn").onclick = async () => {
+    const noteText = document.getElementById("dayNoteInput").value.trim();
+    await Core.mutate(st => {
+      st.dailySummaries = st.dailySummaries || {};
+      st.dailySummaries[selectedDate] = { ...(st.dailySummaries[selectedDate] || {}), note: noteText, updatedAt: Date.now() };
+    }, setStatus);
+    render();
+  };
+
+  document.getElementById("addBtn").onclick = async () => {
+    const title = document.getElementById("newTitle").value.trim();
+    const type = document.getElementById("newType").value;
+    const time = document.getElementById("newTime").value || "09:00";
+    const durationMin = Math.max(0, Math.min(1440, Number(document.getElementById("newDuration").value || 0)));
+    const detail = document.getElementById("newDetail").value.trim();
+    const typeDefaults = { sleep: "Uyku", feeding: "Beslenme", diaper: "Bez", tummy: "Karın Üstü", pump: "Süt Sağma", vitamin: "D Vitamini", medicine: "İlaç", note: "Not" };
+    const finalTitle = title || typeDefaults[type] || "Kayıt";
+
+    const date = calendarDateFor(time, type);
+
+    await Core.mutate(st => {
+      st.logs.push({
+        id: "log-" + Date.now(),
+        date,
+        dateKey: date,
+        time,
+        type,
+        title: finalTitle,
+        durationMin: durationMin || undefined,
+        wet: type === "diaper" && !/kaka/i.test(finalTitle + detail) ? 1 : 0,
+        dirty: type === "diaper" && /kaka/i.test(finalTitle + detail),
+        detail,
+        ts: Date.parse(`${date}T${time}:00+03:00`) || Date.now()
+      });
+    }, setStatus);
+
+    document.getElementById("newTitle").value = "";
+    document.getElementById("newDuration").value = "";
+    document.getElementById("newDetail").value = "";
+    render();
+  };
+
+  render();
+  document.documentElement.classList.toggle("view-only", Core.isViewOnly());
+  Core.pullFromCloud(() => render(), setStatus);
+</script>
+</body>
+</html>
